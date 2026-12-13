@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 twitch-viewer-bot — appears as a normal viewer in thatchicsteph's chat.
-- Greets when she goes live
+- Greets when it joins
 - Reacts to configurable keywords
 - Drops occasional ambient comments so it looks alive
 """
@@ -12,7 +12,6 @@ import logging
 import ssl
 import socket
 import threading
-import select
 
 import yaml
 
@@ -50,7 +49,7 @@ seen_users: set = set()
 ambient_due_at = time.time() + random.uniform(30, 90)
 connected = threading.Event()
 
-# ---------- raw IRC over TLS (no pirc needed!) ----------
+# ---------- raw IRC over TLS ----------
 class TwitchIRC:
     def __init__(self, nick, token, channel):
         self.nick = nick
@@ -64,7 +63,6 @@ class TwitchIRC:
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.sock = ctx.wrap_socket(self.sock, server_hostname="irc.chat.twitch.tv")
         self.sock.connect(("irc.chat.twitch.tv", 6697))
-        # CAP for tags + commands
         self.send("CAP REQ :twitch.tv/tags twitch.tv/commands")
         self.send(f"PASS {self.token}")
         self.send(f"NICK {self.nick}")
@@ -73,7 +71,12 @@ class TwitchIRC:
         connected.set()
 
     def send(self, line):
+        """Send a raw IRC line. PRIVMSG must be: PRIVMSG #channel :message"""
         self.sock.sendall((line + "\r\n").encode())
+
+    def privmsg(self, message):
+        """Send a chat message to our channel (correct IRC format)."""
+        self.send(f"PRIVMSG {self.channel} :{message}")
 
     def readline(self):
         while "\r\n" not in self.buf:
@@ -94,7 +97,6 @@ class TwitchIRC:
                 if "=" in pair:
                     k, v = pair.split("=", 1)
                     tags[k] = v
-        # :source COMMAND #channel :message
         if rest.startswith(":"):
             source, rest = rest[1:].split(" ", 1)
         else:
@@ -103,10 +105,12 @@ class TwitchIRC:
         command = parts[0]
         channel = parts[1].split(" ", 1)[0] if len(parts) > 1 else ""
         message = ""
-        if len(parts) > 1 and ": " in parts[1]:
-            message = parts[1].split(": ", 1)[1]
-        elif len(parts) > 1 and parts[1].startswith(" "):
-            message = parts[1].strip()
+        if len(parts) > 1:
+            p1 = parts[1]
+            if p1.startswith(":"):
+                message = p1[1:]
+            elif " :" in p1:
+                message = p1.split(" :", 1)[1]
         return command, tags, source, channel, message
 
     def mainloop(self, on_privmsg, on_names, on_other):
@@ -114,7 +118,7 @@ class TwitchIRC:
             try:
                 line = self.readline()
             except ConnectionError:
-                log.warning("Connection lost, reconnecting in 5s…")
+                log.warning("Connection lost, reconnecting in 5s...")
                 time.sleep(5)
                 self.connect()
                 continue
@@ -132,6 +136,7 @@ class TwitchIRC:
             else:
                 on_other(cmd, tags, source, channel, msg)
 
+
 irc = TwitchIRC(BOT_NICK, OAUTH_TOKEN, CHANNEL)
 
 # ---------- handlers ----------
@@ -142,7 +147,7 @@ def on_privmsg(nick, text, tags):
     for kw, replies in KEYWORD_REACTIONS.items():
         if kw in low and random.random() < 0.35:
             time.sleep(random.uniform(1.0, 3.5))
-            irc.send(CHANNEL + " :" + random.choice(replies))
+            irc.privmsg(random.choice(replies))
             log.info("Reacted to '%s': %s", kw, text)
             return
 
@@ -153,7 +158,7 @@ def on_names(channel, users_str):
 def on_other(cmd, tags, source, channel, msg):
     if cmd == "JOIN" and source.split("!")[0].lower() == BOT_NICK:
         log.info("Joined %s — we're in as a viewer", channel)
-        irc.send(channel + " :" + random.choice(GREETINGS))
+        irc.privmsg(random.choice(GREETINGS))
 
 # ---------- ambient chatter ----------
 def ambient_loop():
@@ -167,7 +172,7 @@ def ambient_loop():
         if len(seen_users) < 3:
             continue
         msg = random.choice(AMBIENT)
-        irc.send(CHANNEL + " :" + msg)
+        irc.privmsg(msg)
         log.info("Ambient: %s", msg)
         ambient_due_at = time.time() + random.uniform(AMBIENT_MIN_S, AMBIENT_MAX_S)
 
@@ -175,10 +180,9 @@ def ambient_loop():
 def main():
     t = threading.Thread(target=ambient_loop, daemon=True)
     t.start()
-    log.info("Starting bot as %s…", BOT_NICK)
+    log.info("Starting bot as %s...", BOT_NICK)
     irc.connect()
     irc.mainloop(on_privmsg, on_names, on_other)
 
 if __name__ == "__main__":
     main()
-
