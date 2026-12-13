@@ -1,0 +1,25 @@
+# Copy to config.yaml and fill in your values
+oauth_token: "oauth:PASTE_YOUR_TOKEN_HERE"
+bot_username: "thatchics_buddy"
+target_channel: "thatchicsteph"
+
+greetings:
+  - "hello!"
+  - "hi hi"
+  - "welcome back"
+  - "here we gooo"
+
+keyword_reactions:
+  lol:  ["lol", "lmaooo", "died"]
+  new:  ["ooh new!", "interesting"]
+  gift: ["thank youuu", "you're the best"]
+
+ambient:
+  - "still here watching"
+  - "this is a good stream"
+  - "vibes are immaculate"
+  - "no notes"
+  - "the energy is real"
+
+ambient_min_s: 180
+ambient_max_s: 480

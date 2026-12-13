@@ -1,0 +1,15 @@
+[Unit]
+Description=Twitch viewer bot for thatchicsteph
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=your-vps-user
+WorkingDirectory=/opt/twitch-viewer-bot
+ExecStart=/opt/twitch-viewer-bot/.venv/bin/python bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
