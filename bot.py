@@ -3,6 +3,8 @@
 twitch-viewer-bot — appears as a normal viewer in thatchicsteph's chat.
 - Greets when it joins
 - Reacts to configurable keywords
+- Answers questions ending in '?'
+- Responds to !uptime and !hug commands
 - Drops occasional ambient comments so it looks alive
 """
 
@@ -44,10 +46,28 @@ AMBIENT = cfg.get("ambient", [
 AMBIENT_MIN_S = cfg.get("ambient_min_s", 180)
 AMBIENT_MAX_S = cfg.get("ambient_max_s", 480)
 
+QUESTION_REPLIES = cfg.get("question_replies", [
+    "good question, honestly not sure",
+    "ooh tough one",
+    "great question — let me think",
+    "hmm, wish I had an answer for that",
+    "good q! the streamer will know",
+    "asking the right questions, chat",
+    "that's what's for dinner",
+    "philosophical! love it",
+])
+
+HUG_REPLIES = cfg.get("hug_replies", [
+    "there, all better 💛",
+    "big virtual hug for you 🤗",
+    "sending good vibes your way ✨",
+])
+
 # ---------- state ----------
 seen_users: set = set()
 ambient_due_at = time.time() + random.uniform(30, 90)
 connected = threading.Event()
+start_time = time.time()
 
 # ---------- raw IRC over TLS ----------
 class TwitchIRC:
@@ -71,11 +91,9 @@ class TwitchIRC:
         connected.set()
 
     def send(self, line):
-        """Send a raw IRC line. PRIVMSG must be: PRIVMSG #channel :message"""
         self.sock.sendall((line + "\r\n").encode())
 
     def privmsg(self, message):
-        """Send a chat message to our channel (correct IRC format)."""
         self.send(f"PRIVMSG {self.channel} :{message}")
 
     def readline(self):
@@ -88,7 +106,6 @@ class TwitchIRC:
         return line
 
     def parse(self, line):
-        """Returns (command, tags_dict, source, channel, message)"""
         tags = {}
         rest = line
         if rest.startswith("@"):
@@ -139,11 +156,51 @@ class TwitchIRC:
 
 irc = TwitchIRC(BOT_NICK, OAUTH_TOKEN, CHANNEL)
 
+# ---------- helpers ----------
+def format_uptime():
+    elapsed = int(time.time() - start_time)
+    days, remainder = divmod(elapsed, 86400)
+    hours, remainder = divmod(remainder, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    parts = []
+    if days:
+        parts.append(f"{days}d")
+    if hours:
+        parts.append(f"{hours}h")
+    if minutes:
+        parts.append(f"{minutes}m")
+    parts.append(f"{seconds}s")
+    return " ".join(parts)
+
 # ---------- handlers ----------
 def on_privmsg(nick, text, tags):
     nick = nick.lower()
     seen_users.add(nick)
-    low = text.lower()
+    low = text.lower().strip()
+
+    # --- !uptime command ---
+    if low == "!uptime":
+        time.sleep(random.uniform(0.5, 1.5))
+        uptime = format_uptime()
+        irc.privmsg(f"been watching for {uptime} ⏱️")
+        log.info("!uptime from %s → %s", nick, uptime)
+        return
+
+    # --- !hug command ---
+    if low == "!hug":
+        time.sleep(random.uniform(0.5, 1.5))
+        irc.privmsg(random.choice(HUG_REPLIES))
+        log.info("!hug from %s", nick)
+        return
+
+    # --- question detection (ends with ?) ---
+    if low.endswith("?") and random.random() < 0.4:
+        time.sleep(random.uniform(1.0, 3.0))
+        irc.privmsg(random.choice(QUESTION_REPLIES))
+        log.info("Question from %s: %s", nick, text)
+        return
+
+    # --- keyword reactions ---
     for kw, replies in KEYWORD_REACTIONS.items():
         if kw in low and random.random() < 0.35:
             time.sleep(random.uniform(1.0, 3.5))
