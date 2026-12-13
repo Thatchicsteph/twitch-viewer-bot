@@ -1,6 +1,6 @@
 # Copy to config.yaml and fill in your values
 oauth_token: "oauth:PASTE_YOUR_TOKEN_HERE"
-bot_username: "thatchics_buddy"
+bot_username: "no1fan"
 target_channel: "thatchicsteph"
 
 greetings:
@@ -8,11 +8,71 @@ greetings:
   - "hi hi"
   - "welcome back"
   - "here we gooo"
+  - "good to see you"
+  - "stream's looking good"
+  - "ready when you are"
 
 keyword_reactions:
-  lol:  ["lol", "lmaooo", "died"]
-  new:  ["ooh new!", "interesting"]
-  gift: ["thank youuu", "you're the best"]
+  # --- laughs ---
+  lol: ["lol", "lmaooo", "died", "no way", "chat is not ready"]
+  lmao: ["lmaooo", "dying", "can't believe that"]
+  funny: ["that's actually funny", "okay that got me", "didn't expect that"]
+
+  # --- stream events ---
+  new: ["ooh new!", "first time seeing this", "interesting"]
+  first: ["ooh a first!", "never seen that before", "historical moment"]
+  world: ["a world record?!", "no way", "that's insane"]
+  speedrun: ["speedrun mode activated", "carry on", "let's gooo"]
+
+  # --- gratitude / subs / bits ---
+  gift: ["thank youuu", "you're the best", "appreciate you so much"]
+  sub: ["woah a sub!", "thank you for the support", "you're amazing"]
+  resub: ["back again! love to see it", "consistent! thank you"]
+  bits: ["bits incoming", "you spoiling them", "that's so kind"]
+
+  # --- gameplay moments ---
+  win: ["we got this", "let's gooo", "clutch!"]
+  lose: ["rough one", "shakes it off", "next one's yours"]
+  clutch: ["CLUTCH", "no way they made that", "ice cold"]
+  combo: ["the combo is REAL", "keep it going", "on fire"]
+  kill: ["clean", "right on time", "satisfying"]
+  death: ["oh no", "that's a bummer", "get 'em next time"]
+  headshot: ["clean as", "right between the eyes", "sniper levels"]
+
+  # --- hype / energy ---
+  go: ["let's gooo", "send it", "do it do it do it"]
+  hype: ["the energy is REAL", "love this", "hype mode"]
+  crazy: ["crazy stuff", "absolutely mental", "what a moment"]
+  insane: ["insane", "no brainer", "beyond words"]
+
+  # --- chill / casual ---
+  break: ["well earned", "take your time", "we'll be here"]
+  food: ["fuel up", "important streamer business", "don't let us starve"]
+  lag: ["the lag is real", "buffering...", "tech difficulties"]
+  glitch: ["a glitch!", "bug of the day", "physics is broken"]
+
+  # --- direct address ---
+  chat: ["here!", "yep, we're here", "good to hear from you"]
+  everyone: ["hello everyone", "chat's in a good mood today"]
+
+question_replies:
+  - "good question, honestly not sure"
+  - "ooh tough one"
+  - "great question — let me think"
+  - "hmm, wish I had an answer for that"
+  - "good q! the streamer will know"
+  - "asking the right questions, chat"
+  - "that's what's for dinner"
+  - "philosophical! love it"
+
+hug_replies:
+  - "there, all better 💛"
+  - "big virtual hug for you 🤗"
+  - "sending good vibes your way ✨"
+  - "you've got this, keep going 💪"
+  - "right? life's a bit much sometimes, huh"
+  - "proud of you for showing up today"
+  - "hug accepted, now back to the stream!"
 
 ambient:
   - "still here watching"
@@ -20,6 +80,16 @@ ambient:
   - "vibes are immaculate"
   - "no notes"
   - "the energy is real"
+  - "been here a while now"
+  - "quiet chat today but we're here"
+  - "carrying on as if"
+  - "stream's been solid"
+  - "good to just lurk and enjoy"
+  - "the background music is nice"
+  - "chat's being so chill today"
+  - "here for the long haul"
+  - "no rush, take your time"
+  - "just here vibing"
 
-ambient_min_s: 180
-ambient_max_s: 480
+ambient_min_s: 240
+ambient_max_s: 600
